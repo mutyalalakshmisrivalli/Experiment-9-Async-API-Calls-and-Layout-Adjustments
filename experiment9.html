@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Async Travel Destinations</title>
+    <link rel="stylesheet" href="style9.css">
+</head>
+<body>
+
+<header>
+    <h1>Travel Explorer</h1>
+    <p>Destinations Loaded Using Async API Calls</p>
+</header>
+
+<main class="gallery" id="destinations">
+    <p class="loading">Loading destinations...</p>
+</main>
+
+<script>
+// ---------------------------
+// Fake API 1 (Destination list)
+// ---------------------------
+function fetchDestinations() {
+    return new Promise(resolve => {
+        setTimeout(() => {
+            resolve([
+                { id: 1, name: "Paris", country: "France" },
+                { id: 2, name: "Tokyo", country: "Japan" },
+                { id: 3, name: "New York", country: "USA" }
+            ]);
+        }, 1000);
+    });
+}
+
+// ---------------------------
+// Fake API 2 (Weather for each destination)
+// ---------------------------
+function fetchWeather(city) {
+    return new Promise(resolve => {
+        setTimeout(() => {
+            const weather = {
+                Paris: "18°C - Cloudy",
+                Tokyo: "22°C - Sunny",
+                "New York": "15°C - Windy"
+            };
+            resolve(weather[city]);
+        }, 800);
+    });
+}
+
+// ---------------------------
+// Main function using async/await
+// ---------------------------
+async function loadData() {
+    const container = document.getElementById("destinations");
+
+    try {
+        // Step 1: Fetch destinations
+        const places = await fetchDestinations();
+
+        // Step 2: For each place, chain weather request using Promises
+        const cards = await Promise.all(
+            places.map(async place => {
+                const weather = await fetchWeather(place.name);
+
+                return `
+                    <div class="card">
+                        <h2>${place.name}</h2>
+                        <p class="country">${place.country}</p>
+                        <p class="weather">${weather}</p>
+                    </div>
+                `;
+            })
+        );
+
+        container.innerHTML = cards.join("");
+
+    } catch (error) {
+        container.innerHTML = "<p>Error loading data.</p>";
+    }
+}
+
+// Run the function
+loadData();
+</script>
+
+</body>
+</html>
